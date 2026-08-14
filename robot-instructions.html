@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot Instructions — Belajar Algoritma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FFF8EA;
+    --panel: #FFFFFF;
+    --ink: #1B1B3A;
+    --ink-soft: #5B5B7A;
+    --teal: #1FB6A6;
+    --teal-dark: #0E8C7F;
+    --coral: #FF6B5E;
+    --mustard: #FFC24B;
+    --mustard-dark: #E8A400;
+    --violet: #7B6EF6;
+    --line: #EFE4CC;
+    --shadow: 0 8px 0 rgba(27,27,58,0.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 8% 12%, rgba(123,110,246,0.10), transparent 40%),
+      radial-gradient(circle at 92% 85%, rgba(31,182,166,0.12), transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    min-height:100vh;
+    padding:20px 14px 60px;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+  h1,h2,h3{font-family:'Baloo 2', sans-serif;margin:0;}
+  /* ---------- HEADER ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:18px;flex-wrap:wrap;gap:10px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .logo{
+    width:44px;height:44px;border-radius:12px;background:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow);
+    font-size:24px;
+  }
+  .brand h1{font-size:22px;color:var(--ink);}
+  .brand span{display:block;font-size:12px;color:var(--ink-soft);font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+  .badge-score{
+    background:var(--panel);border:2px solid var(--line);border-radius:14px;
+    padding:8px 16px;font-family:'Baloo 2';font-weight:700;font-size:14px;
+    box-shadow:var(--shadow); color:var(--ink);
+  }
+  .badge-score b{color:var(--teal-dark);font-size:18px;}
+
+  /* ---------- PANELS / SCREENS ---------- */
+  .screen{display:none;}
+  .screen.active{display:block;animation:fadeUp .35s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  .card-panel{
+    background:var(--panel); border-radius:22px; border:2px solid var(--line);
+    box-shadow: var(--shadow); padding:26px; margin-bottom:18px;
+  }
+
+  /* ---------- INTRO ---------- */
+  .intro-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;}
+  @media (max-width:640px){.intro-grid{grid-template-columns:1fr;}}
+  .eyebrow{
+    display:inline-block; background:var(--mustard); color:var(--ink);
+    font-family:'Baloo 2'; font-weight:700; font-size:12.5px; letter-spacing:.03em;
+    padding:5px 12px; border-radius:999px; margin-bottom:12px;
+  }
+  .intro-grid h2{font-size:28px;line-height:1.2;margin-bottom:10px;}
+  .intro-grid p{color:var(--ink-soft);font-size:15.5px;line-height:1.6;margin-bottom:16px;}
+  .btn{
+    font-family:'Baloo 2'; font-weight:700; font-size:16px; color:#fff;
+    background:var(--teal); border:none; border-radius:14px; padding:13px 22px;
+    cursor:pointer; box-shadow:0 6px 0 var(--teal-dark); transition:transform .08s;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--teal-dark);}
+  .btn.coral{background:var(--coral); box-shadow:0 6px 0 #C7473D;}
+  .btn.coral:active{box-shadow:0 2px 0 #C7473D;}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line);}
+  .btn.ghost:active{transform:none;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+
+  .level-picks{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;}
+  .level-pick{
+    flex:1;min-width:150px;background:var(--bg);border:2px solid var(--line);
+    border-radius:16px;padding:14px;cursor:pointer;transition:.15s;
+  }
+  .level-pick:hover{border-color:var(--teal);}
+  .level-pick .n{font-family:'Baloo 2';font-weight:800;color:var(--violet);font-size:13px;}
+  .level-pick h3{font-size:16px;margin:4px 0 4px;}
+  .level-pick p{font-size:12.5px;color:var(--ink-soft);margin:0;}
+
+  /* Robot mascot (intro, decorative) */
+  .robot-stage{
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#EFF9F6,#FFF8EA);
+    border-radius:18px;padding:22px;border:2px dashed var(--line);
+  }
+
+  /* ---------- ROBOT (SVG-ish CSS build) ---------- */
+  .robot{position:relative;width:150px;height:170px;}
+  .r-antenna{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:4px;height:20px;background:var(--ink-soft);border-radius:2px;}
+  .r-antenna::after{content:'';position:absolute;top:-9px;left:-4px;width:12px;height:12px;border-radius:50%;background:var(--coral);}
+  .r-head{
+    position:absolute;top:4px;left:50%;transform:translateX(-50%);
+    width:110px;height:78px;background:var(--teal);border-radius:20px;
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,0.08);
+  }
+  .r-face{
+    position:absolute;top:16px;left:50%;transform:translateX(-50%);
+    width:88px;height:52px;background:#0F2E3A;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;gap:14px;
+  }
+  .r-eye{width:14px;height:14px;background:#7FF5E4;border-radius:50%;transition:.15s;box-shadow:0 0 8px rgba(127,245,228,.8);}
+  .robot.confused .r-eye{background:#FFC24B;box-shadow:0 0 8px rgba(255,194,75,.8);}
+  .robot.confused .r-eye.l{transform:translateY(-3px);}
+  .robot.confused .r-eye.r{transform:translateY(3px);}
+  .robot.happy .r-eye{border-radius:2px;height:4px;align-self:center;}
+  .r-body{
+    position:absolute;top:84px;left:50%;transform:translateX(-50%);
+    width:96px;height:64px;background:#F2F2F7;border:3px solid var(--teal);border-radius:16px;
+  }
+  .r-panel{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:56px;height:34px;border-radius:8px;
+    background:repeating-linear-gradient(90deg, var(--mustard), var(--mustard) 6px, #fff 6px, #fff 12px);opacity:.85;}
+  .r-arm{position:absolute;top:92px;width:12px;height:38px;background:var(--teal);border-radius:8px;transition:transform .2s;}
+  .r-arm.l{left:22px;transform-origin:top center;}
+  .r-arm.r{right:22px;transform-origin:top center;}
+  .robot.working .r-arm.l{animation:swing 0.6s ease-in-out infinite alternate;}
+  .robot.working .r-arm.r{animation:swing 0.6s ease-in-out infinite alternate-reverse;}
+  @keyframes swing{from{transform:rotate(-14deg);}to{transform:rotate(14deg);}}
+  .r-leg{position:absolute;bottom:0;width:16px;height:22px;background:var(--ink-soft);border-radius:0 0 8px 8px;}
+  .r-leg.l{left:44px;}
+  .r-leg.r{right:44px;}
+
+  .bubble{
+    position:relative;background:var(--panel);border:2px solid var(--line);border-radius:14px;
+    padding:10px 14px;font-family:'Baloo 2';font-weight:600;font-size:14.5px;color:var(--ink);
+    max-width:230px;text-align:center;margin:0 auto 8px;min-height:20px;
+  }
+  .bubble::after{
+    content:'';position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
+    border-top:9px solid var(--line);
+  }
+  .bubble::before{
+    content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
+    border-top:8px solid var(--panel);z-index:1;
+  }
+
+  /* ---------- GAME LAYOUT ---------- */
+  .game-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .game-header h2{font-size:20px;}
+  .game-header .sub{font-size:13px;color:var(--ink-soft);font-weight:700;}
+  .game-grid{display:grid;grid-template-columns:210px 1fr;gap:20px;}
+  @media (max-width:700px){.game-grid{grid-template-columns:1fr;}}
+  .stage-col{display:flex;flex-direction:column;align-items:center;}
+
+  .pool-title,.seq-title{
+    font-family:'Baloo 2';font-weight:700;font-size:13px;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;
+  }
+  .card-pool{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;min-height:44px;}
+  .instr-card{
+    background:var(--bg);border:2px solid var(--line);border-radius:12px;
+    padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;
+    display:flex;align-items:center;gap:8px;transition:.12s;user-select:none;
+  }
+  .instr-card:hover{border-color:var(--violet);transform:translateY(-2px);}
+  .instr-card .ic{font-size:17px;}
+  .instr-card.used{opacity:.35;pointer-events:none;}
+
+  .sequence{
+    list-style:none;margin:0;padding:0;min-height:64px;
+    background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .sequence:empty::after{
+    content:'Ketuk kartu di atas untuk menambah langkah ke sini';
+    color:var(--ink-soft);font-size:13px;font-weight:700;padding:10px;display:block;
+  }
+  .seq-item{
+    display:flex;align-items:center;gap:10px;background:var(--panel);
+    border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px;
+  }
+  .seq-item .num{
+    width:24px;height:24px;border-radius:50%;background:var(--violet);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-family:'Baloo 2';font-size:13px;flex-shrink:0;
+  }
+  .seq-item .txt{flex:1;}
+  .seq-item .mv{background:none;border:none;cursor:pointer;font-size:15px;color:var(--ink-soft);padding:2px 4px;}
+  .seq-item .mv:hover{color:var(--ink);}
+  .seq-item.ok{border-color:var(--teal);background:#EAFBF7;}
+  .seq-item.bad{border-color:var(--coral);background:#FFF0EE;}
+
+  .actions-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+
+  .feedback{
+    margin-top:16px;border-radius:14px;padding:14px 16px;font-weight:700;font-size:14.5px;
+    display:none;
+  }
+  .feedback.show{display:block;animation:fadeUp .3s ease;}
+  .feedback.good{background:#EAFBF7;border:2px solid var(--teal);color:var(--teal-dark);}
+  .feedback.bad{background:#FFF0EE;border:2px solid var(--coral);color:#C7473D;}
+
+  .teacher-note{
+    margin-top:22px;background:#F4F1FF;border:2px solid #E1DAFB;border-radius:16px;padding:16px 18px;
+  }
+  .teacher-note h3{font-size:14px;color:var(--violet);margin-bottom:6px;}
+  .teacher-note p{font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin:0;}
+
+  .footer-nav{display:flex;justify-content:space-between;margin-top:8px;}
+
+  .end-badge{
+    text-align:center;padding:20px 0;
+  }
+  .end-badge .icon{font-size:56px;}
+  .end-badge h2{font-size:24px;margin:10px 0 6px;}
+  .end-badge p{color:var(--ink-soft);font-size:15px;margin-bottom:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">🤖</div>
+      <div>
+        <h1>Robot Instructions</h1>
+        <span>Belajar Algoritma &amp; Urutan Langkah</span>
+      </div>
+    </div>
+    <div class="badge-score">Skor: <b id="scoreDisplay">0</b></div>
+  </div>
+
+  <!-- ===================== INTRO SCREEN ===================== -->
+  <section class="screen active" id="screen-intro">
+    <div class="card-panel intro-grid">
+      <div>
+        <span class="eyebrow">Kelas 5 SD · Informatika</span>
+        <h2>Ajari robotmu langkah demi langkah!</h2>
+        <p>Robot hanya bisa mengikuti instruksi persis seperti yang kamu susun — tidak lebih, tidak kurang.
+        Kalau urutannya salah, robot akan bingung. Susun langkah yang benar supaya misinya berhasil!</p>
+        <div class="level-picks">
+          <div class="level-pick" onclick="goToLevel(1)">
+            <div class="n">MISI 1</div>
+            <h3>🍜 Membuat Mi</h3>
+            <p>Susun langkah memasak mi dengan urutan yang tepat.</p>
+          </div>
+          <div class="level-pick" onclick="goToLevel(2)">
+            <div class="n">MISI 2</div>
+            <h3>🌅 Rutinitas Pagi</h3>
+            <p>Buat algoritma aktivitas sebelum berangkat sekolah.</p>
+          </div>
+        </div>
+      </div>
+      <div class="robot-stage">
+        <div>
+          <div class="robot idle" id="introRobot">
+            <div class="r-antenna"></div>
+            <div class="r-head"><div class="r-face"><div class="r-eye l"></div><div class="r-eye r"></div></div></div>
+            <div class="r-arm l"></div><div class="r-arm r"></div>
+            <div class="r-body"><div class="r-panel"></div></div>
+            <div class="r-leg l"></div><div class="r-leg r"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="teacher-note">
+      <h3>📋 CATATAN UNTUK GURU</h3>
+      <p>Game ini adalah versi digital dari aktivitas kelas "Robot Instructions": satu siswa berperan sebagai
+      robot yang hanya mengikuti instruksi tertulis dari temannya, tanpa improvisasi. Gunakan game ini sebagai
+      pemanasan sebelum aktivitas kartu fisik, atau sebagai latihan mandiri setelahnya. Konsep inti yang dilatih:
+      <b>algoritma</b> (urutan langkah untuk menyelesaikan tugas) dan <b>sequencing</b> (pentingnya urutan yang tepat).</p>
+    </div>
+  </section>
+
+  <!-- ===================== LEVEL SCREEN (shared template, filled by JS) ===================== -->
+  <section class="screen" id="screen-game">
+    <div class="card-panel">
+      <div class="game-header">
+        <div>
+          <h2 id="gameLevelTitle">Misi</h2>
+          <div class="sub" id="gameLevelSub">Deskripsi misi</div>
+        </div>
+        <button class="btn ghost" onclick="backToIntro()">← Menu</button>
+      </div>
+
+      <div class="game-grid">
+        <div class="stage-col">
+          <div class="bubble" id="robotBubble">Siap menerima instruksi!</div>
+          <div class="robot idle" id="gameRobot">
+            <div class="r-antenna"></div>
+            <div class="r-head"><div class="r-face"><div class="r-eye l"></div><div class="r-eye r"></div></div></div>
+            <div class="r-arm l"></div><div class="r-arm r"></div>
+            <div class="r-body"><div class="r-panel"></div></div>
+            <div class="r-leg l"></div><div class="r-leg r"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="pool-title">Kartu instruksi (ketuk untuk menambah)</div>
+          <div class="card-pool" id="cardPool"></div>
+
+          <div class="seq-title">Urutan instruksimu</div>
+          <ol class="sequence" id="sequenceList"></ol>
+
+          <div class="actions-row">
+            <button class="btn" id="runBtn" onclick="runRobot()">▶ Jalankan Robot</button>
+            <button class="btn ghost" onclick="resetLevel()">↺ Ulangi</button>
+          </div>
+
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== END SCREEN ===================== -->
+  <section class="screen" id="screen-end">
+    <div class="card-panel end-badge">
+      <div class="icon" id="endIcon">🏆</div>
+      <h2 id="endTitle">Misi Selesai!</h2>
+      <p id="endText">Robotmu berhasil menyelesaikan tugas dengan sempurna.</p>
+      <button class="btn coral" id="nextLevelBtn" onclick="goToLevel(2)">Lanjut ke Misi 2 →</button>
+      <button class="btn ghost" onclick="backToIntro()" style="margin-left:10px;">Kembali ke Menu</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const LEVELS = {
+  1: {
+    title: "Misi 1 — Membuat Mi",
+    sub: "Susun langkah membuat mi instan dengan urutan yang benar.",
+    correct: [
+      {id:'a1', txt:'Isi panci dengan air', ic:'💧'},
+      {id:'a2', txt:'Nyalakan kompor', ic:'🔥'},
+      {id:'a3', txt:'Tunggu sampai air mendidih', ic:'♨️'},
+      {id:'a4', txt:'Masukkan mi ke air mendidih', ic:'🍜'},
+      {id:'a5', txt:'Masak mi selama 3 menit', ic:'⏱️'},
+      {id:'a6', txt:'Matikan kompor & tiriskan air', ic:'🚱'},
+      {id:'a7', txt:'Tambahkan bumbu, aduk rata', ic:'🥄'},
+    ],
+    distractors: [
+      {id:'x1', txt:'Tambahkan gula pasir', ic:'🍬'},
+      {id:'x2', txt:'Masukkan mi sebelum air dituang', ic:'❌'},
+    ]
+  },
+  2: {
+    title: "Misi 2 — Rutinitas Pagi",
+    sub: "Buat algoritma aktivitas sebelum berangkat sekolah.",
+    correct: [
+      {id:'b1', txt:'Bangun tidur', ic:'⏰'},
+      {id:'b2', txt:'Rapikan tempat tidur', ic:'🛏️'},
+      {id:'b3', txt:'Mandi', ic:'🚿'},
+      {id:'b4', txt:'Gosok gigi', ic:'🪥'},
+      {id:'b5', txt:'Pakai seragam sekolah', ic:'👕'},
+      {id:'b6', txt:'Sarapan', ic:'🍳'},
+      {id:'b7', txt:'Pakai sepatu & berangkat', ic:'👟'},
+    ],
+    distractors: [
+      {id:'y1', txt:'Bermain gawai 1 jam', ic:'📱'},
+      {id:'y2', txt:'Tidur lagi 10 menit', ic:'😴'},
+    ]
+  }
+};
+
+let currentLevel = 1;
+let sequence = []; // array of card ids in chosen order
+let score = 0;
+
+/* ---------------- NAV ---------------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function backToIntro(){ showScreen('screen-intro'); }
+
+function goToLevel(n){
+  currentLevel = n;
+  sequence = [];
+  const lvl = LEVELS[n];
+  document.getElementById('gameLevelTitle').textContent = lvl.title;
+  document.getElementById('gameLevelSub').textContent = lvl.sub;
+  document.getElementById('feedbackBox').className = 'feedback';
+  document.getElementById('feedbackBox').textContent = '';
+  setBubble('gameRobot','robotBubble','Siap menerima instruksi!','idle');
+  renderPool();
+  renderSequence();
+  showScreen('screen-game');
+}
+
+function resetLevel(){ goToLevel(currentLevel); }
+
+/* ---------------- RENDER ---------------- */
+function allCards(lvl){
+  return [...lvl.correct, ...lvl.distractors];
+}
+
+function shuffledOnce(lvl){
+  // stable shuffle per level load, stored on the level object
+  if(!lvl._shuffled){
+    lvl._shuffled = allCards(lvl).map(c=>c).sort(()=>Math.random()-0.5);
+  }
+  return lvl._shuffled;
+}
+
+function renderPool(){
+  const lvl = LEVELS[currentLevel];
+  const pool = document.getElementById('cardPool');
+  pool.innerHTML = '';
+  shuffledOnce(lvl).forEach(card=>{
+    const el = document.createElement('div');
+    el.className = 'instr-card' + (sequence.includes(card.id) ? ' used' : '');
+    el.innerHTML = `<span class="ic">${card.ic}</span><span>${card.txt}</span>`;
+    el.onclick = ()=>addToSequence(card.id);
+    pool.appendChild(el);
+  });
+}
+
+function findCard(id){
+  const lvl = LEVELS[currentLevel];
+  return allCards(lvl).find(c=>c.id===id);
+}
+
+function renderSequence(){
+  const list = document.getElementById('sequenceList');
+  list.innerHTML = '';
+  sequence.forEach((id,i)=>{
+    const card = findCard(id);
+    const li = document.createElement('li');
+    li.className = 'seq-item';
+    li.innerHTML = `
+      <div class="num">${i+1}</div>
+      <div class="txt">${card.ic} ${card.txt}</div>
+      <button class="mv" title="Naik" onclick="moveItem(${i},-1)">▲</button>
+      <button class="mv" title="Turun" onclick="moveItem(${i},1)">▼</button>
+      <button class="mv" title="Hapus" onclick="removeItem(${i})">✕</button>
+    `;
+    list.appendChild(li);
+  });
+  renderPool();
+}
+
+function addToSequence(id){
+  if(sequence.includes(id)) return;
+  sequence.push(id);
+  renderSequence();
+}
+function removeItem(i){ sequence.splice(i,1); renderSequence(); }
+function moveItem(i,dir){
+  const j = i+dir;
+  if(j<0 || j>=sequence.length) return;
+  [sequence[i],sequence[j]] = [sequence[j],sequence[i]];
+  renderSequence();
+}
+
+function setBubble(robotIdPrefix, bubbleId, text, state){
+  document.getElementById(bubbleId).textContent = text;
+  const robot = document.getElementById(robotIdPrefix);
+  robot.className = 'robot ' + state;
+}
+
+/* ---------------- RUN / EVALUATE ---------------- */
+function runRobot(){
+  const lvl = LEVELS[currentLevel];
+  const correctIds = lvl.correct.map(c=>c.id);
+  const runBtn = document.getElementById('runBtn');
+
+  if(sequence.length === 0){
+    setBubble('gameRobot','robotBubble','Aku belum menerima instruksi apa pun!','confused');
+    return;
+  }
+
+  runBtn.disabled = true;
+  const items = [...document.querySelectorAll('#sequenceList .seq-item')];
+  items.forEach(it=>it.classList.remove('ok','bad'));
+
+  let i = 0;
+  let correctCount = 0;
+  setBubble('gameRobot','robotBubble','Mulai menjalankan instruksi...','working');
+
+  const step = ()=>{
+    if(i >= sequence.length){
+      finishRun(correctCount, correctIds.length);
+      runBtn.disabled = false;
+      return;
+    }
+    const id = sequence[i];
+    const card = findCard(id);
+    const isRightCard = correctIds.includes(id);
+    const isRightPosition = isRightCard && correctIds[i] === id;
+
+    if(isRightPosition){
+      items[i].classList.add('ok');
+      setBubble('gameRobot','robotBubble', card.txt + ' ✓', 'working');
+      correctCount++;
+    } else {
+      items[i].classList.add('bad');
+      setBubble('gameRobot','robotBubble','Hah? Aku bingung di langkah ini...','confused');
+    }
+    i++;
+    setTimeout(step, 650);
+  };
+  setTimeout(step, 400);
+}
+
+function finishRun(correctCount, totalNeeded){
+  const lvl = LEVELS[currentLevel];
+  const perfect = correctCount === totalNeeded && sequence.length === totalNeeded;
+  const box = document.getElementById('feedbackBox');
+  box.classList.add('show');
+
+  if(perfect){
+    score += 100;
+    document.getElementById('scoreDisplay').textContent = score;
+    box.className = 'feedback show good';
+    box.textContent = '🎉 Sempurna! Semua ' + totalNeeded + ' langkah benar dan urut. Robot berhasil menyelesaikan misinya!';
+    setBubble('gameRobot','robotBubble','Misi selesai! Terima kasih! 🎉','happy');
+    setTimeout(()=>showEnd(true), 900);
+  } else {
+    score += correctCount * 10;
+    document.getElementById('scoreDisplay').textContent = score;
+    box.className = 'feedback show bad';
+    box.textContent = `🤔 Robot menyelesaikan ${correctCount} dari ${totalNeeded} langkah dengan benar. Kartu berwarna merah di atas adalah langkah yang salah urutan atau salah kartu. Coba atur ulang lalu jalankan lagi!`;
+    setBubble('gameRobot','robotBubble','Ada langkah yang keliru, coba lagi ya!','confused');
+  }
+}
+
+function showEnd(success){
+  document.getElementById('endIcon').textContent = success ? '🏆' : '💡';
+  document.getElementById('endTitle').textContent = success ? (LEVELS[currentLevel].title + ' — Berhasil!') : 'Coba Lagi';
+  document.getElementById('endText').textContent = success
+    ? 'Robotmu mengikuti instruksi dengan tepat. Ini membuktikan kamu memahami cara menyusun algoritma yang benar!'
+    : 'Robot butuh instruksi yang lebih tepat. Yuk coba susun ulang urutannya.';
+
+  const nextBtn = document.getElementById('nextLevelBtn');
+  if(currentLevel === 1){
+    nextBtn.style.display = 'inline-block';
+    nextBtn.textContent = 'Lanjut ke Misi 2 →';
+    nextBtn.onclick = ()=>goToLevel(2);
+  } else {
+    nextBtn.style.display = 'none';
+  }
+  showScreen('screen-end');
+}
+</script>
+</body>
+</html>
